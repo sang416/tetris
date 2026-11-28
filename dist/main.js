@@ -13,7 +13,10 @@ var Tetris = /** @class */ (function () {
         var _this = this;
         this.COLS = 10;
         this.ROWS = 15;
-        this.BLOCK_COLORS = 6;
+        // 자동 낙하 속도(ms): 레벨 1에서 시작해 레벨마다 SPEED_STEP씩 빨라지고 MIN_SPEED보다 빨라지지 않음
+        this.INITIAL_SPEED = 700;
+        this.SPEED_STEP = 100;
+        this.MIN_SPEED = 100;
         this.TETROMINOS = [
             // I
             [
@@ -70,7 +73,7 @@ var Tetris = /** @class */ (function () {
         this.level = 1;
         this.isPaused = false;
         this.isGameOver = false;
-        this.speedDelay = 700;
+        this.speedDelay = this.INITIAL_SPEED;
         this.nextPiece = this.getRandomPiece();
         this.currentPiece = this.createNewPiece();
         this.initBoard();
@@ -391,7 +394,7 @@ var Tetris = /** @class */ (function () {
         if (newLevel > this.level) {
             this.level = newLevel;
             this.levelElement.textContent = this.level.toString();
-            this.speedDelay = Math.max(100, 1000 - (this.level - 1) * 100);
+            this.speedDelay = Math.max(this.MIN_SPEED, this.INITIAL_SPEED - (this.level - 1) * this.SPEED_STEP);
             // 게임 속도 조정
             if (this.gameInterval) {
                 clearInterval(this.gameInterval);
@@ -430,7 +433,7 @@ var Tetris = /** @class */ (function () {
         this.level = 1;
         this.isPaused = false;
         this.isGameOver = false;
-        this.speedDelay = 1000;
+        this.speedDelay = this.INITIAL_SPEED;
         this.scoreElement.textContent = '0';
         this.levelElement.textContent = '1';
         this.nextPiece = this.getRandomPiece();
@@ -442,6 +445,8 @@ var Tetris = /** @class */ (function () {
         }
         this.drawBoard();
         this.drawNextPiece();
+        // 재시작 시 이전 레벨의 빠른 타이머가 남지 않도록 초기 속도로 다시 시작
+        this.restartGravity();
     };
     Tetris.prototype.togglePause = function () {
         this.isPaused = !this.isPaused;
