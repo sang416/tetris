@@ -135,7 +135,7 @@ class Tetris {
           this.moveRight();
           break;
         case 'ArrowDown':
-          this.moveDown();
+          this.softDrop();
           break;
         case 'ArrowUp':
           this.rotate();
@@ -155,6 +155,9 @@ class Tetris {
     this.tetrisBoard.addEventListener('touchstart', (e) => {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      // 이전 터치의 끝 좌표가 남아 탭이 스와이프로 인식되지 않도록 초기화
+      touchEndX = touchStartX;
+      touchEndY = touchStartY;
     }, { passive: true });
 
     this.tetrisBoard.addEventListener('touchmove', (e) => {
@@ -185,7 +188,7 @@ class Tetris {
       else {
         if (Math.abs(deltaY) > minSwipeDistance) {
           if (deltaY > 0) {
-            this.moveDown();
+            this.softDrop();
           } else {
             this.rotate();
           }
@@ -197,6 +200,12 @@ class Tetris {
     let lastTap = 0;
     this.tetrisBoard.addEventListener('touchend', (e) => {
       if (this.isGameOver || this.isPaused) return;
+
+      // 스와이프는 탭으로 치지 않음 (빠르게 두 번 스와이프하면 즉시 떨어지는 문제 방지)
+      if (Math.abs(touchEndX - touchStartX) > 10 || Math.abs(touchEndY - touchStartY) > 10) {
+        lastTap = 0;
+        return;
+      }
       
       const currentTime = new Date().getTime();
       const tapLength = currentTime - lastTap;
@@ -334,6 +343,15 @@ class Tetris {
     }
   }
 
+  // 빠르게 내리기: 바닥에 닿아도 바로 고정하지 않고, 다음 중력 틱에서 고정되도록 해
+  // 바닥에 닿은 뒤에도 좌우 이동/회전할 시간을 준다.
+  private softDrop(): void {
+    if (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
+      this.currentPiece.y++;
+      this.drawBoard();
+    }
+  }
+
   private rotate(): void {
     const nextRotation = (this.currentPiece.rotation + 1) % 4;
     if (!this.isCollision(this.currentPiece.x, this.currentPiece.y, nextRotation)) {
@@ -373,6 +391,8 @@ class Tetris {
     if (this.isCollision(this.currentPiece.x, this.currentPiece.y, this.currentPiece.rotation)) {
       this.gameOver();
     }
+
+    this.drawBoard();
   }
 
   private clearRows(): void {

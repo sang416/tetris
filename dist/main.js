@@ -114,7 +114,7 @@ var Tetris = /** @class */ (function () {
                     _this.moveRight();
                     break;
                 case 'ArrowDown':
-                    _this.moveDown();
+                    _this.softDrop();
                     break;
                 case 'ArrowUp':
                     _this.rotate();
@@ -132,6 +132,9 @@ var Tetris = /** @class */ (function () {
         this.tetrisBoard.addEventListener('touchstart', function (e) {
             touchStartX = e.touches[0].clientX;
             touchStartY = e.touches[0].clientY;
+            // 이전 터치의 끝 좌표가 남아 탭이 스와이프로 인식되지 않도록 초기화
+            touchEndX = touchStartX;
+            touchEndY = touchStartY;
         }, { passive: true });
         this.tetrisBoard.addEventListener('touchmove', function (e) {
             touchEndX = e.touches[0].clientX;
@@ -159,7 +162,7 @@ var Tetris = /** @class */ (function () {
             else {
                 if (Math.abs(deltaY) > minSwipeDistance) {
                     if (deltaY > 0) {
-                        _this.moveDown();
+                        _this.softDrop();
                     }
                     else {
                         _this.rotate();
@@ -172,6 +175,11 @@ var Tetris = /** @class */ (function () {
         this.tetrisBoard.addEventListener('touchend', function (e) {
             if (_this.isGameOver || _this.isPaused)
                 return;
+            // 스와이프는 탭으로 치지 않음 (빠르게 두 번 스와이프하면 즉시 떨어지는 문제 방지)
+            if (Math.abs(touchEndX - touchStartX) > 10 || Math.abs(touchEndY - touchStartY) > 10) {
+                lastTap = 0;
+                return;
+            }
             var currentTime = new Date().getTime();
             var tapLength = currentTime - lastTap;
             if (tapLength < 500 && tapLength > 0) {
@@ -286,6 +294,14 @@ var Tetris = /** @class */ (function () {
             return false;
         }
     };
+    // 빠르게 내리기: 바닥에 닿아도 바로 고정하지 않고, 다음 중력 틱에서 고정되도록 해
+    // 바닥에 닿은 뒤에도 좌우 이동/회전할 시간을 준다.
+    Tetris.prototype.softDrop = function () {
+        if (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
+            this.currentPiece.y++;
+            this.drawBoard();
+        }
+    };
     Tetris.prototype.rotate = function () {
         var nextRotation = (this.currentPiece.rotation + 1) % 4;
         if (!this.isCollision(this.currentPiece.x, this.currentPiece.y, nextRotation)) {
@@ -319,6 +335,7 @@ var Tetris = /** @class */ (function () {
         if (this.isCollision(this.currentPiece.x, this.currentPiece.y, this.currentPiece.rotation)) {
             this.gameOver();
         }
+        this.drawBoard();
     };
     Tetris.prototype.clearRows = function () {
         var rowsCleared = 0;
