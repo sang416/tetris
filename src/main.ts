@@ -362,8 +362,8 @@ class Tetris {
     }
   }
 
-  // 빠르게 내리기: 바닥에 닿아도 바로 고정하지 않고, 다음 중력 틱에서 고정되도록 해
-  // 바닥에 닿은 뒤에도 좌우 이동/회전할 시간을 준다.
+  // 빠르게 내리기(↓키, 아래 스와이프): 한 칸 내리고,
+  // 그 결과 바닥(또는 다른 블럭)에 닿으면 그 자리에서 바로 고정한다.
   private softDrop(): void {
     if (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
       this.currentPiece.y++;
@@ -383,18 +383,15 @@ class Tetris {
     }
   }
 
-  // 즉시 떨어뜨리기: 바닥까지 내리되 바로 고정하지 않는다.
-  // 중력 타이머를 다시 시작해 바닥에 닿은 블럭이 한 틱 동안 보이고,
-  // 그동안 좌우 이동/회전도 할 수 있게 한 뒤 다음 틱에서 고정한다.
+  // 즉시 떨어뜨리기(스페이스바, 더블탭): 바닥까지 한 번에 내리고 바로 고정한다.
   private dropDown(): void {
+    // 더 내려갈 수 없을 때까지 내림 (반복이 끝나면 항상 바닥에 닿은 상태)
     while (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
       this.currentPiece.y++;
     }
-    // 이동 후(또는 이미) 바닥에 닿아 있으면 바로 고정
-    if (this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
-      this.lockPiece();
-    }
-    this.drawBoard();
+    // 고정 → 줄 삭제 → 새 블럭 생성 → 화면 갱신까지 lockPiece()가 처리
+    this.lockPiece();
+    // 새 블럭이 이전 타이머의 남은 시간 때문에 곧바로 한 칸 내려가지 않도록 타이머를 다시 시작
     this.restartGravity();
   }
 
