@@ -360,10 +360,21 @@ class Tetris {
     }
   }
 
+  // 즉시 떨어뜨리기: 바닥까지 내리되 바로 고정하지 않는다.
+  // 중력 타이머를 다시 시작해 바닥에 닿은 블럭이 한 틱 동안 보이고,
+  // 그동안 좌우 이동/회전도 할 수 있게 한 뒤 다음 틱에서 고정한다.
   private dropDown(): void {
-    let result = true;
-    while(result) {
-      result = this.moveDown();
+    while (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
+      this.currentPiece.y++;
+    }
+    this.drawBoard();
+    this.restartGravity();
+  }
+
+  private restartGravity(): void {
+    if (this.gameInterval) {
+      clearInterval(this.gameInterval);
+      this.gameInterval = window.setInterval(() => this.gameLoop(), this.speedDelay);
     }
   }
 
