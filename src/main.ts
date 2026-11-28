@@ -121,12 +121,28 @@ class Tetris {
   }
 
   private bindEvents(): void {
-    this.startButton.addEventListener('click', () => this.startGame());
-    this.pauseButton.addEventListener('click', () => this.togglePause());
-    
+    // 클릭 후 버튼에서 포커스를 빼서, 스페이스바가 버튼을 다시 누르는 것(=게임 리셋)을 막는다
+    this.startButton.addEventListener('click', () => {
+      this.startButton.blur();
+      this.startGame();
+    });
+    this.pauseButton.addEventListener('click', () => {
+      this.pauseButton.blur();
+      this.togglePause();
+    });
+
+    const gameKeys = [' ', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'];
+
+    // 스페이스바 keyup 시 포커스된 버튼이 클릭되는 기본 동작도 막는다
+    document.addEventListener('keyup', (e) => {
+      if (gameKeys.indexOf(e.key) !== -1) e.preventDefault();
+    });
+
     document.addEventListener('keydown', (e) => {
+      // 페이지 스크롤, 버튼 클릭 등 브라우저 기본 동작 방지
+      if (gameKeys.indexOf(e.key) !== -1) e.preventDefault();
       if (this.isPaused || this.isGameOver) return;
-      
+
       switch (e.key) {
         case 'ArrowLeft':
           this.moveLeft();
