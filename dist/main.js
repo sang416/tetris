@@ -320,6 +320,10 @@ var Tetris = /** @class */ (function () {
             this.currentPiece.y++;
             this.drawBoard();
         }
+        else {
+            this.lockPiece(); // ← 더 못 내려가면 그 자리에서 바로 고정
+            //return false;
+        }
     };
     Tetris.prototype.rotate = function () {
         var nextRotation = (this.currentPiece.rotation + 1) % 4;

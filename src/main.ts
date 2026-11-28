@@ -369,6 +369,10 @@ class Tetris {
       this.currentPiece.y++;
       this.drawBoard();
     }
+    else {
+      this.lockPiece();   // ← 더 못 내려가면 그 자리에서 바로 고정
+    //return false;
+    }
   }
 
   private rotate(): void {
