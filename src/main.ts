@@ -369,9 +369,9 @@ class Tetris {
       this.currentPiece.y++;
       this.drawBoard();
     }
-    else {
-      this.lockPiece();   // ← 더 못 내려가면 그 자리에서 바로 고정
-    //return false;
+    // 이동 후(또는 이미) 바닥에 닿아 있으면 바로 고정
+    if (this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
+      this.lockPiece();
     }
   }
 
@@ -389,6 +389,10 @@ class Tetris {
   private dropDown(): void {
     while (!this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
       this.currentPiece.y++;
+    }
+    // 이동 후(또는 이미) 바닥에 닿아 있으면 바로 고정
+    if (this.isCollision(this.currentPiece.x, this.currentPiece.y + 1, this.currentPiece.rotation)) {
+      this.lockPiece();
     }
     this.drawBoard();
     this.restartGravity();
